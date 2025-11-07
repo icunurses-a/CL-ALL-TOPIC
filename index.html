@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immunology & Hematology Study Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tone.js for sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/lucide-react.js"></script>
+    <script>
+        // Set up Lucide icons
+        window.onload = () => {
+            if (window.LucideReact) {
+                const iconNodes = document.querySelectorAll('[data-lucide]');
+                iconNodes.forEach(iconNode => {
+                    const iconName = iconNode.getAttribute('data-lucide');
+                    const icon = window.LucideReact.icons[iconName];
+                    if (icon) {
+                        const svgString = window.ReactDOMServer.renderToString(
+                            window.React.createElement(icon, { 
+                                size: iconNode.getAttribute('data-size') || 24,
+                                color: iconNode.getAttribute('data-color') || 'currentColor',
+                                strokeWidth: iconNode.getAttribute('data-stroke-width') || 2
+                            })
+                        );
+                        iconNode.innerHTML = svgString;
+                    }
+                });
+            }
+        };
+    </script>
+    
+    <style>
+        /* Inter Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Default theme variables */
+            --bg-color: #f3f4f6; /* gray-100 */
+            --bg-accent-color: #ffffff; /* white */
+            --text-color: #111827; /* gray-900 */
+            --text-muted-color: #4b5563; /* gray-600 */
+            --primary-color: #3b82f6; /* blue-500 */
+            --primary-hover-color: #2563eb; /* blue-600 */
+            --border-color: #e5e7eb; /* gray-200 */
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --card-border-radius: 0.75rem; /* 12px */
+            --card-border: 1px solid var(--border-color);
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+        }
+
+        /* --- Theme Definitions --- */
+        
+        /* Modern Dark (Included as an extra) */
+        .theme-dark {
+            --bg-color: #111827; /* gray-900 */
+            --bg-accent-color: #1f2937; /* gray-800 */
+            --text-color: #f3f4f6; /* gray-100 */
+            --text-muted-color: #9ca3af; /* gray-400 */
+            --border-color: #374151; /* gray-700 */
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+            --input-bg: #374151;
+            --input-border: #4b5563;
+        }
+
+        /* Glassmorphism */
+        .theme-glassmorphism {
+            --bg-color: #bfdbfe; /* blue-200 */
+            --bg-accent-color: rgba(255, 255, 255, 0.3);
+            --text-color: #0c4a6e; /* sky-900 */
+            --text-muted-color: #0369a1; /* sky-700 */
+            --primary-color: #0284c7; /* sky-600 */
+            --primary-hover-color: #0369a1; /* sky-700 */
+            --border-color: rgba(255, 255, 255, 0.5);
+            --card-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            --card-border-radius: 1rem; /* 16px */
+            --card-border: 1px solid var(--border-color);
+            /* Custom: Add backdrop filter */
+            background-image: linear-gradient(to right top, #d16ba5, #c777b9, #ba83ca, #aa8fd8, #9a9ae1, #8aa7ec, #79b3f4, #69bff8, #52cffe, #41dfff, #46eefa, #5ffbf1);
+        }
+        .theme-glassmorphism .card, .theme-glassmorphism .modal-content, .theme-glassmorphism header {
+            background: var(--bg-accent-color);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: var(--card-border);
+            box-shadow: var(--card-shadow);
+        }
+        .theme-glassmorphism #background-animation { display: none; } /* Hide default bg anim */
+
+        /* Neo-Brutalism */
+        .theme-neo-brutalism {
+            --bg-color: #fde047; /* yellow-300 */
+            --bg-accent-color: #ffffff; /* white */
+            --text-color: #000000; /* black */
+            --text-muted-color: #1f2937; /* gray-800 */
+            --primary-color: #3b82f6; /* blue-500 */
+            --primary-hover-color: #2563eb; /* blue-600 */
+            --border-color: #000000; /* black */
+            --card-shadow: 6px 6px 0px #000000;
+            --card-border-radius: 0rem;
+            --card-border: 3px solid var(--border-color);
+        }
+        .theme-neo-brutalism .btn-primary {
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            transform: translate(0, 0);
+            transition: all 0.1s ease-in-out;
+        }
+        .theme-neo-brutalism .btn-primary:hover {
+            box-shadow: 2px 2px 0px #000;
+            transform: translate(2px, 2px);
+        }
+        .theme-neo-brutalism .btn-primary:active {
+            box-shadow: 0px 0px 0px #000;
+            transform: translate(4px, 4px);
+        }
+        .theme-neo-brutalism .option-btn:hover:not([disabled]) {
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px #000;
+        }
+
+        /* Flat Design */
+        .theme-flat {
+            --bg-color: #f3f4f6; /* gray-100 */
+            --bg-accent-color: #ffffff; /* white */
+            --text-color: #111827; /* gray-900 */
+            --text-muted-color: #4b5563; /* gray-600 */
+            --primary-color: #3498db; /* Flat Blue */
+            --primary-hover-color: #2980b9; /* Darker Flat Blue */
+            --border-color: #ecf0f1; /* Flat Silver */
+            --card-shadow: none;
+            --card-border-radius: 0.25rem; /* 4px */
+            --card-border: 1px solid var(--border-color);
+        }
+
+        /* Minimalism */
+        .theme-minimalism {
+            --bg-color: #ffffff; /* white */
+            --bg-accent-color: #ffffff; /* white */
+            --text-color: #000000; /* black */
+            --text-muted-color: #525252; /* neutral-600 */
+            --primary-color: #000000; /* black */
+            --primary-hover-color: #404040; /* neutral-700 */
+            --border-color: #000000; /* black */
+            --card-shadow: none;
+            --card-border-radius: 0rem;
+            --card-border: 1px solid var(--border-color);
+        }
+        .theme-minimalism .btn-primary {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+        .theme-minimalism .btn-primary:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+        }
+        .theme-minimalism .navbar, .theme-minimalism .card {
+             box-shadow: none; border: none; border-bottom: 1px solid var(--border-color);
+        }
+        .theme-minimalism .card { border: 1px solid var(--border-color); }
+
+        /* Material Design */
+        .theme-material {
+            --bg-color: #eceff1; /* blue-gray-50 */
+            --bg-accent-color: #ffffff; /* white */
+            --text-color: #263238; /* blue-gray-900 */
+            --text-muted-color: #546e7a; /* blue-gray-700 */
+            --primary-color: #1976d2; /* blue-700 */
+            --primary-hover-color: #1565c0; /* blue-800 */
+            --border-color: #cfd8dc; /* blue-gray-200 */
+            --card-shadow: 0 2px 4px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.24);
+            --card-border-radius: 0.25rem; /* 4px */
+            --card-border: none;
+        }
+        .theme-material .btn-primary {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+            transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        }
+        .theme-material .btn-primary:hover {
+            box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+        }
+
+        /* --- Global Styles --- */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        /* Background Animation */
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        #background-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        body.bg-anim-active #background-animation {
+            opacity: 0.2;
+        }
+        .theme-glassmorphism #background-animation {
+            opacity: 1; /* Glassmorphism uses its own BG */
+        }
+        
+        /* Main Content */
+        .app-screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .app-screen.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card */
+        .card {
+            background-color: var(--bg-accent-color);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--card-shadow);
+            border: var(--card-border);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.625rem 1.25rem; /* 10px 20px */
+            border-radius: 0.5rem; /* 8px */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: 1px solid transparent;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .btn-secondary {
+            background-color: var(--bg-accent-color);
+            color: var(--text-color);
+            border-color: var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: var(--bg-color);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--bg-accent-color);
+            box-shadow: var(--card-shadow);
+            border-bottom: var(--card-border);
+        }
+        .nav-link {
+            color: var(--text-muted-color);
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary-color);
+            background-color: var(--bg-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.flex { display: flex; }
+        .modal-content {
+            background-color: var(--bg-accent-color);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--card-shadow);
+            border: var(--card-border);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Form Elements */
+        .input, .select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            color: var(--text-color);
+        }
+        .label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted-color);
+        }
+        .slider { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; background: var(--border-color); border-radius: 5px; outline: none; }
+        .slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; background: var(--primary-color); border-radius: 50%; cursor: pointer; }
+        .slider::-moz-range-thumb { width: 20px; height: 20px; background: var(--primary-color); border-radius: 50%; cursor: pointer; }
+        
+        /* Toggle Switch */
+        .toggle-switch { display: inline-block; position: relative; width: 50px; height: 28px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border-color); border-radius: 34px; transition: .4s; }
+        .toggle-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; border-radius: 50%; transition: .4s; }
+        input:checked + .toggle-slider { background-color: var(--primary-color); }
+        input:checked + .toggle-slider:before { transform: translateX(22px); }
+
+        /* --- Quiz Specific --- */
+        .option-btn {
+            background-color: var(--bg-accent-color);
+            color: var(--text-color);
+            border: 2px solid var(--border-color);
+            width: 100%;
+            text-align: left;
+            justify-content: flex-start;
+            padding: 1rem;
+            font-weight: 500;
+        }
+        .option-btn:hover:not([disabled]) {
+            border-color: var(--primary-color);
+            background-color: var(--bg-color);
+        }
+        .option-btn.selected {
+            border-color: var(--primary-color);
+            background-color: #dbeafe; /* blue-100 */
+            color: #1e40af; /* blue-800 */
+        }
+        .theme-dark .option-btn.selected {
+            background-color: #1e3a8a; /* blue-800 */
+            color: #eff6ff; /* blue-50 */
+        }
+        
+        /* Answer states */
+        .option-btn.correct {
+            background-color: #d1fae5; /* green-100 */
+            border-color: #10b981; /* green-500 */
+            color: #065f46; /* green-800 */
+        }
+        .theme-dark .option-btn.correct { background-color: #064e3b; color: #d1fae5; }
+        
+        .option-btn.incorrect {
+            background-color: #fee2e2; /* red-100 */
+            border-color: #ef4444; /* red-500 */
+            color: #991b1b; /* red-800 */
+        }
+        .theme-dark .option-btn.incorrect { background-color: #991b1b; color: #fee2e2; }
+        
+        /* Timer flash */
+        @keyframes flash {
+            0%, 100% { color: var(--text-color); }
+            50% { color: #ef4444; /* red-500 */ }
+        }
+        .timer-flash {
+            animation: flash 1s infinite;
+        }
+        
+        /* Progress Bar */
+        #quiz-progress-bar {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+        #quiz-progress-bar div {
+            height: 8px;
+            background-color: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+        
+        /* Celebration */
+        @keyframes confetti-burst {
+            0% { transform: translateY(10%) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 16px;
+            background-color: #f00;
+            opacity: 0;
+            animation: confetti-burst 3s ease-out forwards;
+        }
+
+        /* Study Section Accordion */
+        .accordion-title {
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 1rem;
+            font-weight: 600;
+            font-size: 1.25rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            padding: 0 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .accordion-content.open {
+            max-height: 10000px; /* Large value */
+            padding: 1.5rem 1rem;
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        .accordion-content.open + .accordion-title .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Utility */
+        .prose {
+            color: var(--text-color);
+        }
+        .prose h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 2em;
+            margin-bottom: 1em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+        .prose h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 1.5em;
+            margin-bottom: 0.75em;
+        }
+        .prose p, .prose ul, .prose ol {
+            line-height: 1.75;
+            color: var(--text-muted-color);
+            margin-bottom: 1em;
+        }
+        .prose ul, .prose ol {
+            padding-left: 1.5em;
+        }
+        .prose li {
+            margin-bottom: 0.5em;
+        }
+        .prose strong {
+            color: var(--text-color);
+        }
+
+    </style>
+</head>
+<body class="theme-default">
+
+    <!-- Background Animation (Toggled by JS) -->
+    <div id="background-animation"></div>
+
+    <!-- Header / Navbar -->
+    <header class="navbar sticky top-0 z-40 w-full shadow-md">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+            <div class="flex-shrink-0">
+                <a href="#" class="flex items-center gap-2 text-xl font-bold" data-nav="home">
+                    <span data-lucide="brain-circuit" data-size="28"></span>
+                    <span>Study Hub</span>
+                </a>
+            </div>
+            <div class="hidden md:flex md:items-center md:space-x-4">
+                <a href="#" class="nav-link active" data-nav="home">Home</a>
+                <a href="#" class="nav-link" data-nav="study">Study</a>
+                <a href="#" class="nav-link" data-nav="quiz-setup">Quiz</a>
+                <a href="#" class="nav-link" data-nav="settings">
+                    <span data-lucide="settings" data-size="20"></span>
+                </a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-btn" class="btn btn-secondary p-2">
+                    <span data-lucide="menu" data-size="24"></span>
+                </button>
+            </div>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <a href="#" class="nav-link block active" data-nav="home">Home</a>
+            <a href="#" class="nav-link block" data-nav="study">Study</a>
+            <a href="#" class="nav-link block" data-nav="quiz-setup">Quiz</a>
+            <a href="#" class="nav-link block" data-nav="settings">Settings</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-6xl">
+
+        <!-- ===== Home Screen ===== -->
+        <section id="home-screen" class="app-screen active">
+            <div class="card p-8 text-center">
+                <h1 class="text-4xl font-bold mb-4">Immunology & Hematology Study Hub</h1>
+                <p class="text-xl text-muted-color mb-8">Your all-in-one resource for mastering the basics.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Study Card -->
+                    <div class="card p-6 text-left hover:shadow-lg transition-shadow duration-300">
+                        <span data-lucide="book-open" class="text-primary-color mb-4" data-size="40"></span>
+                        <h2 class="text-2xl font-semibold mb-2">Study Modules</h2>
+                        <p class="text-muted-color mb-4">Dive deep into guided content from your lectures.</p>
+                        <button class="btn btn-secondary w-full" data-nav="study">Start Studying</button>
+                    </div>
+                    <!-- Quiz Card -->
+                    <div class="card p-6 text-left hover:shadow-lg transition-shadow duration-300">
+                        <span data-lucide="clipboard-check" class="text-primary-color mb-4" data-size="40"></span>
+                        <h2 class="text-2xl font-semibold mb-2">Test Your Knowledge</h2>
+                        <p class="text-muted-color mb-4">Take a customizable quiz to check your understanding.</p>
+                        <button class="btn btn-primary w-full" data-nav="quiz-setup">Start Quiz</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Study Screen ===== -->
+        <section id="study-screen" class="app-screen">
+            <h1 class="text-3xl font-bold mb-6">Study Modules</h1>
+            <div class="card p-0">
+                <!-- Accordion 1: Immunology -->
+                <div class="accordion-item">
+                    <button class="accordion-title">
+                        <span>Basics of Immunology</span>
+                        <span data-lucide="chevron-down" class="accordion-icon" data-size="24"></span>
+                    </button>
+                    <div class="accordion-content prose max-w-none">
+                        <h2>What is the Immune System?</h2>
+                        <p>The Immune System is a complex system responsible for protecting us against infections and foreign substances.</p>
+                        
+                        <h2>Lines of Defense</h2>
+                        <ol>
+                            <li><strong>Nonspecific External Barriers:</strong> Skin, Mucous membranes.</li>
+                            <li><strong>Innate Immune Response:</strong> Phagocytic and natural killer cells, Inflammation, Fever.</li>
+                            <li><strong>Adaptive Immune Response:</strong> Cell-mediated immunity, Humoral immunity.</li>
+                        </ol>
+
+                        <h2>Cells of the Immune System</h2>
+                        <ul>
+                            <li><strong>Phagocytes:</strong> A group of WBCs that engulf and digest harmful microorganisms.
+                                <ul>
+                                    <li><strong>Neutrophils:</strong> First responders.</li>
+                                    <li><strong>Macrophages:</strong> Long-lived defenders.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Lymphocytes (Adaptive Immunity):</strong>
+                                <ul>
+                                    <li><strong>T Cells:</strong>
+                                        <ul>
+                                            <li><strong>Helper T cells (CD4+):</strong> Coordinate immune responses by releasing cytokines.</li>
+                                            <li><strong>Cytotoxic T cells (CD8+):</strong> Destroy virus-infected or cancerous cells.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>B Cells:</strong> Responsible for producing antibodies (immunoglobulins).</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <h2>Antibodies (Immunoglobulins)</h2>
+                        <p>Y-shaped proteins that recognize and bind to specific antigens. They neutralize pathogens, block attachment, and mark them for destruction (Opsonization).</p>
+                        <h3>Antibody Types (GAMED)</h3>
+                        <ul>
+                            <li><strong>IgG (General):</strong> Most abundant (~75%). Provides long-term immunity and can cross the placenta.</li>
+                            <li><strong>IgA (At surfaces):</strong> Found in mucus, saliva, tears, and breast milk. Protects mucosal surfaces.</li>
+                            <li><strong>IgM (Main early):</strong> First antibody produced during an initial response. Indicates a recent infection.</li>
+                            <li><strong>IgE (Emergency):</strong> Involved in allergic reactions (triggers histamine) and parasite defense.</li>
+                            <li><strong>IgD (Development):</strong> Found on immature B cells, helps activate them.</li>
+                        </ul>
+
+                        <h2>Adaptive Immunity</h2>
+                        <ul>
+                            <li><strong>Active Immunity:</strong> Body produces its own antibodies.
+                                <ul>
+                                    <li><strong>Natural:</strong> From infection.</li>
+                                    <li><strong>Artificial:</strong> From vaccination.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Passive Immunity:</strong> Receives pre-formed antibodies.
+                                <ul>
+                                    <li><strong>Natural:</strong> Mother to fetus (IgG) or infant (IgA in milk).</li>
+                                    <li><strong>Artificial:</strong> Injection of immune serum.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                        
+                        <h2>Primary vs. Secondary Response</h2>
+                        <ul>
+                            <li><strong>Primary:</strong> Initial exposure to an antigen. Slow (10-14 days). Produces memory cells.</li>
+                            <li><strong>Secondary:</strong> Subsequent exposure. Fast and strong due to memory cells.</li>
+                        </ul>
+
+                        <h2>Immune Disorders</h2>
+                        <ul>
+                            <li><strong>Allergies (Type I Hypersensitivity):</strong> IgE-mediated. Mast cells release histamine.</li>
+                            <li><strong>AIDS (Acquired Immunodeficiency Syndrome):</strong> Caused by HIV, which infects CD4+ T cells, weakening the immune system.</li>
+                            <li><strong>Autoimmune Diseases:</strong> Immune system attacks healthy "self" cells. (e.g., Rheumatoid Arthritis, Type 1 Diabetes, Lupus).</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Accordion 2: Hematology -->
+                <div class="accordion-item">
+                    <button class="accordion-title">
+                        <span>Basics of Hematology</span>
+                        <span data-lucide="chevron-down" class="accordion-icon" data-size="24"></span>
+                    </button>
+                    <div class="accordion-content prose max-w-none">
+                        <h2>What is Hematology?</h2>
+                        <p>The branch of biology concerned with the study of blood, blood-forming organs, and blood diseases.</p>
+                        
+                        <h2>Blood Functions & Components</h2>
+                        <p>Blood is a fluid connective tissue. Its functions include Transport (O₂, nutrients), Excretion, Regulation (pH, temp), and Protection (WBCs, clotting).</p>
+                        <ul>
+                            <li><strong>Plasma (55%):</strong> Water (91%), Proteins (7% - Albumin, Globulins, Fibrinogen), Other solutes (2%).</li>
+                            <li><strong>Formed Elements (45%):</strong> RBCs, WBCs, and Platelets.</li>
+                        </ul>
+
+                        <h2>Formed Elements</h2>
+                        <h3>1. Red Blood Cells (RBCs / Erythrocytes)</h3>
+                        <ul>
+                            <li><strong>Structure:</strong> Biconcave, anucleate (no nucleus). Lifespan ~120 days.</li>
+                            <li><strong>Function:</strong> Transport O₂ via Hemoglobin (Hb).</li>
+                            <li><strong>Abnormalities:</strong>
+                                <ul>
+                                    <li><strong>Anemia:</strong> Decreased RBC count or Hb.</li>
+                                    <li><strong>Polycythemia:</strong> Increased RBC count.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                        
+                        <h3>2. White Blood Cells (WBCs / Leukocytes)</h3>
+                        <ul>
+                            <li><strong>Function:</strong> Defense against infection. Normal count: 4,000–11,000/mm³.</li>
+                            <li><strong>Types (Granulocytes):</strong>
+                                <ul>
+                                    <li><strong>Neutrophils (45–75%):</strong> Phagocytosis of bacteria. Increased in bacterial infections.</li>
+                                    <li><strong>Eosinophils (2–6%):</strong> Respond to parasites and allergies.</li>
+                                    <li><strong>Basophils (0–1%):</strong> Release histamine and heparin.</li>
+                                </ul>
+                            </li>
+                             <li><strong>Types (Agranulocytes):</strong>
+                                <ul>
+                                    <li><strong>Lymphocytes (20–45%):</strong> B cells (antibodies) & T cells (cellular immunity). Increased in viral infections.</li>
+                                    <li><strong>Monocytes (2–8%):</strong> Become macrophages in tissues.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Abnormalities:</strong>
+                                <ul>
+                                    <li><strong>Leukocytosis:</strong> Increased WBC count (infection).</li>
+                                    <li><strong>Leukopenia:</strong> Decreased WBC count.</li>
+                                    <li><strong>Leukemia:</strong> Cancer of WBCs.</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <h3>3. Platelets (Thrombocytes)</h3>
+                        <ul>
+                            <li><strong>Structure:</strong> Small cell fragments from megakaryocytes. Lifespan 8–12 days.</li>
+                            <li><strong>Function:</strong> Hemostasis (forming platelet plug) and blood clotting.</li>
+                            <li><strong>Abnormalities:</strong>
+                                <ul>
+                                    <li><strong>Thrombocytopenia:</strong> Low platelet count (risk of bleeding).</li>
+                                    <li><strong>Thrombocytosis:</strong> High platelet count (risk of clotting).</li>
+                                </ul>
+                            </li>
+                        </ul>
+
+                        <h2>Hematology Lab</h2>
+                        <ul>
+                            <li><strong>Sample Collection:</strong> Whole blood collected in an <strong>EDTA (lavender top)</strong> tube is the standard for a Complete Blood Count (CBC).</li>
+                            <li><strong>CBC:</strong> A common test that evaluates all the formed elements.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Accordion 3: Blood Transfusion -->
+                <div class="accordion-item">
+                    <button class="accordion-title">
+                        <span>Introduction to Blood Transfusion</span>
+                        <span data-lucide="chevron-down" class="accordion-icon" data-size="24"></span>
+                    </button>
+                    <div class="accordion-content prose max-w-none">
+                        <h2>ABO Blood Groups</h2>
+                        <p>Discovered by Karl Landsteiner in 1900. Based on <strong>agglutinogens (antigens)</strong> on the RBC surface and <strong>agglutinins (antibodies)</strong> in the plasma.</p>
+                        <h3>Landsteiner's Law:</h3>
+                        <ol>
+                            <li>If an antigen is present on RBCs, the corresponding antibody must be absent from plasma.</li>
+                            <li>If an antigen is absent from RBCs, the corresponding antibody must be present in plasma.</li>
+                        </ol>
+                        <ul>
+                            <li><strong>Group A:</strong> Has A antigen, Anti-B antibodies.</li>
+                            <li><strong>Group B:</strong> Has B antigen, Anti-A antibodies.</li>
+                            <li><strong>Group AB:</strong> Has A and B antigens, No antibodies. (Universal Recipient)</li>
+                            <li><strong>Group O:</strong> Has No antigens, Anti-A and Anti-B antibodies. (Universal Donor)</li>
+                        </ul>
+
+                        <h2>Rhesus (Rh) Blood Group</h2>
+                        <ul>
+                            <li>Second most important system. Based on the <strong>D antigen</strong> (a protein).</li>
+                            <li><strong>Rh Positive (Rh+):</strong> Has the D antigen.</li>
+                            <li><strong>Rh Negative (Rh-):</strong> Lacks the D antigen.</li>
+                            <li>Rh- individuals do NOT naturally have anti-D antibodies. They are produced only after exposure (sensitization) via transfusion or pregnancy.</li>
+                        </ul>
+
+                        <h2>Hemolytic Disease of the Newborn (Erythroblastosis Fetalis)</h2>
+                        <ul>
+                            <li>Occurs when an <strong>Rh- mother</strong> carries an <strong>Rh+ fetus</strong>.</li>
+                            <li>During the first pregnancy, fetal RBCs can enter the mother's circulation (often at birth), causing her to produce anti-D antibodies.</li>
+                            <li>In a <strong>subsequent</strong> Rh+ pregnancy, the mother's anti-D antibodies (which are IgG) can cross the placenta and destroy the fetal RBCs.</li>
+                            <li><strong>Prevention:</strong> Injection of Rh Immunoglobulin (RhoGAM) to the mother after delivery, which destroys any fetal Rh+ cells before her immune system can react.</li>
+                        </ul>
+                        
+                        <h2>Other Blood Groups</h2>
+                        <p>Other significant groups include Kell, Kidd, Duffy, and MNS. These can also cause transfusion reactions.</p>
+                        <ul>
+                            <li><strong>Bombay Group (Oh):</strong> Extremely rare. These individuals lack the H antigen (a precursor to A and B). They have anti-A, anti-B, and anti-H. They can only receive blood from other Bombay (Oh) donors.</li>
+                        </ul>
+
+                        <h2>Blood Bank & Safety</h2>
+                        <ul>
+                            <li><strong>Anticoagulants:</strong> Used to preserve blood. Examples include CPD (Citrate Phosphate Dextrose) and CPDA-1 (with Adenine).</li>
+                            <li><strong>Donor Selection:</strong> Involves a detailed medical history and physical exam to ensure donor and recipient safety. Donors with a history of HIV, Hepatitis B/C are permanently deferred.</li>
+                            <li><strong>Infectious Disease Testing:</strong> All donated blood is screened for HIV, Hepatitis B & C, Syphilis, and others.</li>
+                            <li><strong>Crossmatching:</strong> The final safety check.
+                                <ul>
+                                    <li><strong>Major Crossmatch:</strong> Mixes <strong>Donor RBCs</strong> with <strong>Recipient Serum</strong>. This is the most critical test to check for antibodies in the recipient that could destroy the donor's cells.</li>
+                                    <li><strong>Minor Crossmatch:</strong> Mixes Donor Serum with Recipient RBCs. (Rarely done as donor blood is already screened).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                        
+                        <h2>Blood Products</h2>
+                        <p>Whole blood is rarely used. It is typically separated into components:</p>
+                        <ul>
+                            <li><strong>Red Cell Concentrate (RBCs):</strong> For anemia.</li>
+                            <li><strong>Fresh-Frozen Plasma (FFP):</strong> For clotting factor deficiencies.</li>
+                            <li><strong>Platelet Concentrate:</strong> For thrombocytopenia (low platelets) to prevent bleeding.</li>
+                            <li><strong>Cryoprecipitate:</strong> Contains fibrinogen, used for specific clotting disorders.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ===== Quiz Setup Screen ===== -->
+        <section id="quiz-setup-screen" class="app-screen">
+            <div class="card max-w-lg mx-auto p-8">
+                <h1 class="text-3xl font-bold mb-6 text-center">Quiz Settings</h1>
+                <div class="space-y-6">
+                    <!-- Number of Questions -->
+                    <div>
+                        <label for="num-questions" class="label flex justify-between">
+                            <span>Number of Questions</span>
+                            <span id="num-questions-value" class="font-bold">20</span>
+                        </label>
+                        <input type="range" id="num-questions" min="5" max="100" value="20" step="5" class="slider">
+                    </div>
+                    
+                    <!-- Difficulty -->
+                    <div>
+                        <label for="difficulty" class="label">Difficulty</label>
+                        <select id="difficulty" class="select">
+                            <option value="all">All Levels</option>
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+
+                    <!-- Timer -->
+                    <div class="flex items-center justify-between">
+                        <span class="label mb-0">Timer (1 min/question)</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="timer-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Sound -->
+                    <div class="flex items-center justify-between">
+                        <span class="label mb-0">Sound Effects</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="sound-enabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    
+                    <!-- Start Button -->
+                    <button id="start-quiz-btn" class="btn btn-primary w-full text-lg py-3">
+                        <span data-lucide="play-circle" data-size="24"></span>
+                        Start Quiz
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Quiz Active Screen ===== -->
+        <section id="quiz-active-screen" class="app-screen">
+            <div class="card max-w-3xl mx-auto">
+                <!-- Quiz Header -->
+                <div class="p-6 border-b border-border-color">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="text-sm text-muted-color">
+                            Question <span id="current-question-num">1</span> of <span id="total-question-num">20</span>
+                        </div>
+                        <div id="quiz-timer" class="text-lg font-bold">00:00</div>
+                    </div>
+                    <div id="quiz-progress-bar">
+                        <div style="width: 5%"></div>
+                    </div>
+                    <div class="flex justify-between text-sm mt-2">
+                        <span class="font-semibold">Score: <span id="quiz-score">0</span></span>
+                        <span class="font-semibold">XP: <span id="quiz-xp">0</span> ✨</span>
+                    </div>
+                </div>
+
+                <!-- Question Area -->
+                <div class="p-6">
+                    <h2 id="question-text" class="text-2xl font-semibold mb-6">Loading question...</h2>
+                    <div id="options-container" class="space-y-3">
+                        <!-- Option buttons will be injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Quiz Footer Controls -->
+                <div class="p-6 bg-bg-color flex flex-col sm:flex-row justify-between gap-3">
+                    <button id="skip-question-btn" class="btn btn-secondary">
+                        <span data-lucide="skip-forward" data-size="20"></span>
+                        Skip
+                    </button>
+                    <button id="end-quiz-btn" class="btn btn-secondary" style="color: #ef4444;">
+                        <span data-lucide="log-out" data-size="20"></span>
+                        End Quiz
+                    </button>
+                    <button id="submit-answer-btn" class="btn btn-primary sm:w-40" disabled>
+                        Submit
+                        <span data-lucide="arrow-right-circle" data-size="20"></span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Rationale Modal (shown after each question) -->
+            <div id="rationale-modal" class="modal">
+                <div class="modal-content text-center">
+                    <h2 id="rationale-title" class="text-3xl font-bold mb-4">Correct!</h2>
+                    <div id="rationale-icon" class="mb-4"></div>
+                    <p id="rationale-text" class="text-lg text-muted-color mb-6">Rationale goes here...</p>
+                    <button id="next-question-btn" class="btn btn-primary w-full text-lg">Next Question</button>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- ===== Quiz Review Screen ===== -->
+        <section id="quiz-review-screen" class="app-screen">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-3xl font-bold">Quiz Review</h1>
+                <button class="btn btn-primary" data-nav="home">
+                    <span data-lucide="home" data-size="20"></span>
+                    Main Menu
+                </button>
+            </div>
+            <div id="review-container" class="space-y-6">
+                <!-- Review items will be injected by JS -->
+            </div>
+        </section>
+
+        <!-- ===== Settings Screen ===== -->
+        <section id="settings-screen" class="app-screen">
+            <div class="card max-w-lg mx-auto p-8">
+                <h1 class="text-3xl font-bold mb-6 text-center">Settings</h1>
+                <div class="space-y-6">
+                    <!-- Theme -->
+                    <div>
+                        <label for="theme-select" class="label">Design Theme</label>
+                        <select id="theme-select" class="select">
+                            <option value="theme-default">Modern (Default)</option>
+                            <option value="theme-dark">Modern Dark</option>
+                            <option value="theme-glassmorphism">Glassmorphism</option>
+                            <option value="theme-neo-brutalism">Neo-Brutalism</option>
+                            <option value="theme-flat">Flat Design</option>
+                            <option value="theme-minimalism">Minimalism</option>
+                            <option value="theme-material">Material Design</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Background Animation -->
+                    <div class="flex items-center justify-between">
+                        <span class="label mb-0">Background Animation</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="bg-anim-enabled">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- ===== Quiz Results Modal ===== -->
+        <div id="results-modal" class="modal">
+            <div class="modal-content text-center p-8 relative overflow-visible">
+                <!-- Confetti container -->
+                <div id="confetti-container" class="absolute inset-0"></div>
+                
+                <h2 class="text-4xl font-bold mb-2">Quiz Complete!</h2>
+                <p class="text-2xl text-muted-color mb-6">Here's your score:</p>
+                
+                <div class="bg-primary-color text-white rounded-full w-40 h-40 flex flex-col items-center justify-center mx-auto mb-6 shadow-lg">
+                    <span id="results-score-percent" class="text-5xl font-bold">100%</span>
+                </div>
+                
+                <p class="text-lg mb-2">
+                    You answered <strong id="results-score-correct">20</strong> out of <strong id="results-score-total">20</strong> questions correctly.
+                </p>
+                <p class="text-lg mb-8">
+                    You earned <strong id="results-xp" class="text-xl">200 XP</strong> ✨
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="review-quiz-btn" class="btn btn-secondary w-full sm:w-auto">
+                        <span data-lucide="search-check" data-size="20"></span>
+                        Review Answers
+                    </button>
+                    <button id="results-home-btn" class="btn btn-primary w-full sm:w-auto" data-nav="home">
+                        <span data-lucide="home" data-size="20"></span>
+                        Back to Home
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Sound Synthesizer ---
+            let soundEnabled = true;
+            let synth, clickSynth;
+            
+            function initAudio() {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 0.2 }
+                }).toDestination();
+                
+                clickSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.008,
+                    octaves: 4,
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.001, decay: 0.2, sustain: 0.01, release: 0.1 }
+                }).toDestination();
+                
+                // Mute/unmute based on setting
+                Tone.Destination.mute = !soundEnabled;
+            }
+
+            function playSound(type) {
+                if (!soundEnabled || !synth) return;
+                try {
+                    if (type === 'correct') {
+                        synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", Tone.now());
+                    } else if (type === 'incorrect') {
+                        synth.triggerAttackRelease(["C3", "D#3"], "8n", Tone.now());
+                    } else if (type === 'click') {
+                        clickSynth.triggerAttackRelease("C2", "16n", Tone.now());
+                    } else if (type === 'celebrate') {
+                        const now = Tone.now();
+                        synth.triggerAttackRelease("C4", "8n", now);
+                        synth.triggerAttackRelease("E4", "8n", now + 0.1);
+                        synth.triggerAttackRelease("G4", "8n", now + 0.2);
+                        synth.triggerAttackRelease("C5", "8n", now + 0.3);
+                    }
+                } catch (e) {
+                    console.warn("Audio playback error:", e);
+                }
+            }
+
+            // --- Question Bank ---
+            // Sourced from the provided PowerPoint content
+            const questionBank = [
+                // Immunology Questions
+                {
+                    question: "What is the primary role of the Immune System?",
+                    options: ["To digest food", "To protect against infections and foreign substances", "To pump blood", "To produce hormones"],
+                    answer: "To protect against infections and foreign substances",
+                    rationale: "The Immune System is a complex system responsible for protecting us against infections and foreign substances.",
+                    topic: "immunology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "Which of these is part of the 'Nonspecific External Barriers' (1st line of defense)?",
+                    options: ["Inflammation", "Phagocytic cells", "Skin and Mucous membranes", "T cells and B cells"],
+                    answer: "Skin and Mucous membranes",
+                    rationale: "The 1st line of defense consists of nonspecific external barriers like the skin and mucous membranes.",
+                    topic: "immunology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "Which cells are considered 'first responders' to engulf and destroy pathogens?",
+                    options: ["Neutrophils", "Macrophages", "B Cells", "Helper T cells"],
+                    answer: "Neutrophils",
+                    rationale: "Neutrophils and macrophages are main phagocytes, but neutrophils are described as the 'first responders'.",
+                    topic: "immunology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Which T cells coordinate the immune response by releasing cytokines to activate other cells?",
+                    options: ["Cytotoxic T cells (CD8+)", "Helper T cells (CD4+)", "Natural Killer cells", "B cells"],
+                    answer: "Helper T cells (CD4+)",
+                    rationale: "Helper T cells (CD4+) coordinate immune responses by releasing cytokines that activate B cells and macrophages.",
+                    topic: "immunology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Which antibody is the most abundant in blood, provides long-term immunity, and can cross the placenta?",
+                    options: ["IgA", "IgM", "IgE", "IgG"],
+                    answer: "IgG",
+                    rationale: "IgG is the major circulating antibody (~75%), provides long-term immunity, and can cross the placenta to protect the fetus.",
+                    topic: "immunology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Which antibody is found in mucus, saliva, tears, and breast milk, protecting mucosal surfaces?",
+                    options: ["IgA", "IgM", "IgE", "IgG"],
+                    answer: "IgA",
+                    rationale: "IgA is the 'mucosal protection' antibody, found in secretions like mucus, saliva, and tears.",
+                    topic: "immunology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "The presence of which antibody typically indicates a recent or early infection?",
+                    options: ["IgA", "IgM", "IgE", "IgG"],
+                    answer: "IgM",
+                    rationale: "IgM is the 'first responder' antibody produced during an initial immune response, so its presence indicates a recent infection.",
+                    topic: "immunology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Allergic reactions are (IgE-mediated) hypersensitivity reactions that trigger the release of what substance?",
+                    options: ["Insulin", "Cytokines", "Histamine", "Hemoglobin"],
+                    answer: "Histamine",
+                    rationale: "IgE binds to mast cells, triggering histamine release, which causes allergy symptoms like itching, swelling, and sneezing.",
+                    topic: "immunology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Receiving a vaccination is an example of which type of immunity?",
+                    options: ["Natural Active", "Artificial Active", "Natural Passive", "Artificial Passive"],
+                    answer: "Artificial Active",
+                    rationale: "Vaccination (introducing antigens) causes your body to actively produce its own antibodies. Since it's from a medical intervention, it's 'artificial'.",
+                    topic: "immunology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "The immune system's response to a second exposure to an antigen is faster and stronger. What is this called?",
+                    options: ["Primary Response", "Secondary Response", "Innate Response", "Allergic Response"],
+                    answer: "Secondary Response",
+                    rationale: "The Secondary Response is much faster and stronger than the Primary Response due to the presence of memory cells.",
+                    topic: "immunology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "AIDS is a disorder where the HIV virus primarily infects which type of immune cell?",
+                    options: ["B Cells", "Neutrophils", "Red Blood Cells", "Helper T cells (CD4+)"],
+                    answer: "Helper T cells (CD4+)",
+                    rationale: "HIV infects CD4+ T cells, macrophages, and dendritic cells, leading to a gradual loss of immune function (AIDS).",
+                    topic: "immunology",
+                    difficulty: "hard"
+                },
+                // Hematology Questions
+                {
+                    question: "What is the main function of Red Blood Cells (RBCs)?",
+                    options: ["Fight infection", "Transport oxygen via hemoglobin", "Clot blood", "Produce antibodies"],
+                    answer: "Transport oxygen via hemoglobin",
+                    rationale: "The main component of RBCs is Hemoglobin (Hb), an iron-containing protein that binds and transports oxygen.",
+                    topic: "hematology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "What percentage of total blood volume is typically plasma?",
+                    options: ["10%", "45%", "55%", "90%"],
+                    answer: "55%",
+                    rationale: "Blood is composed of about 55% plasma and 45% formed elements (cells).",
+                    topic: "hematology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "What is the approximate lifespan of a normal Red Blood Cell?",
+                    options: ["8-12 days", "24 hours", "120 days", "2 years"],
+                    answer: "120 days",
+                    rationale: "The lifespan of an RBC is approximately 120 days. They are destroyed mainly in the spleen.",
+                    topic: "hematology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Which White Blood Cell type is most numerous (45-75%) and increases during bacterial infections?",
+                    options: ["Lymphocytes", "Eosinophils", "Basophils", "Neutrophils"],
+                    answer: "Neutrophils",
+                    rationale: "Neutrophils are the most common WBC (45-75%) and their primary role is phagocytosis of bacteria. An increase is called neutrophilia.",
+                    topic: "hematology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "An increase in which WBC is associated with parasitic infections and allergic reactions?",
+                    options: ["Lymphocytes", "Eosinophils", "Monocytes", "Neutrophils"],
+                    answer: "Eosinophils",
+                    rationale: "Eosinophils (2-6%) respond to parasitic infections and allergic reactions.",
+                    topic: "hematology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "An increase in Lymphocytes (lymphocytosis) is most commonly associated with which type of infection?",
+                    options: ["Bacterial", "Viral", "Fungal", "Parasitic"],
+                    answer: "Viral",
+                    rationale: "Lymphocytes (B cells, T cells) are key to fighting viral infections, so their numbers often increase (lymphocytosis).",
+                    topic: "hematology",
+                    difficulty: "medium"
+                },
+                {
+                    question: "What is the medical term for a low platelet count?",
+                    options: ["Anemia", "Leukopenia", "Thrombocytopenia", "Thrombocytosis"],
+                    answer: "Thrombocytopenia",
+                    rationale: "Thrombocytes are platelets. 'Penia' means deficiency. Thrombocytopenia is a low platelet count, which increases bleeding risk.",
+                    topic: "hematology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "Which cell fragments, derived from megakaryocytes, are essential for blood clotting?",
+                    options: ["RBCs", "WBCs", "Platelets (Thrombocytes)", "Monocytes"],
+                    answer: "Platelets (Thrombocytes)",
+                    rationale: "Platelets are small cell fragments from megakaryocytes that form platelet plugs and activate the coagulation cascade.",
+                    topic: "hematology",
+                    difficulty: "easy"
+                },
+                {
+                    question: "What anticoagulant is used in the 'lavender top' tube for a Complete Blood Count (CBC)?",
+                    options: ["Heparin", "Sodium Citrate", "EDTA", "CPDA-1"],
+                    answer: "EDTA",
+                    rationale: "A whole blood specimen collected in an EDTA (lavender top) tube is the standard for most hematology tests, including the CBC.",
+                    topic: "hematology",
+                    difficulty: "hard"
+                },
+                // Blood Transfusion Questions
+                {
+                    question: "According to Landsteiner's Law, a person with Type A blood will have which antibodies in their plasma?",
+                    options: ["Anti-A", "Anti-B", "Both Anti-A and Anti-B", "No antibodies"],
+                    answer: "Anti-B",
+                    rationale: "Landsteiner's Law: If an antigen (A) is present, the corresponding antibody (Anti-A) must be absent. The other antibody (Anti-B) must be present.",
+                    topic: "transfusion",
+                    difficulty: "medium"
+                },
+                {
+                    question: "A person with Type AB blood is called the 'Universal Recipient' because they have:",
+                    options: ["No antigens, both antibodies", "A and B antigens, no antibodies", "No antigens, no antibodies", "A and B antigens, both antibodies"],
+                    answer: "A and B antigens, no antibodies",
+                    rationale: "Type AB blood has both A and B antigens on its RBCs, so it has no anti-A or anti-B antibodies in the plasma to attack transfused blood.",
+                    topic: "transfusion",
+                    difficulty: "medium"
+                },
+                {
+                    question: "A person with Type O blood is the 'Universal Donor' because their RBCs have:",
+                    options: ["No antigens", "A and B antigens", "Only A antigen", "Only B antigen"],
+                    answer: "No antigens",
+                    rationale: "Type O RBCs have no A or B antigens on their surface, so they won't be attacked by the recipient's Anti-A or Anti-B antibodies.",
+                    topic: "transfusion",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Hemolytic Disease of the Newborn (Erythroblastosis Fetalis) typically occurs in which scenario?",
+                    options: ["Rh+ mother, Rh- fetus", "Rh- mother, Rh- fetus", "Rh- mother, Rh+ fetus", "Rh+ mother, Rh+ fetus"],
+                    answer: "Rh- mother, Rh+ fetus",
+                    rationale: "It occurs when an Rh- mother is sensitized (produces anti-D antibodies) to her Rh+ fetus's blood, and those antibodies attack a *subsequent* Rh+ fetus.",
+                    topic: "transfusion",
+                    difficulty: "hard"
+                },
+                {
+                    question: "What is the 'Major Crossmatch' test in a blood bank?",
+                    options: ["Mixing Donor Serum with Recipient RBCs", "Mixing Donor RBCs with Recipient Serum", "Testing the donor's blood type", "Testing the recipient's blood type"],
+                    answer: "Mixing Donor RBCs with Recipient Serum",
+                    rationale: "The Major Crossmatch is the most critical test. It checks if the recipient's serum (plasma) has antibodies that will attack the donor's RBCs.",
+                    topic: "transfusion",
+                    difficulty: "hard"
+                },
+                {
+                    question: "What is the extremely rare blood group, discovered in India, that lacks the H antigen and can only receive blood from its own type?",
+                    options: ["Duffy Group", "Kell Group", "Bombay Group (Oh)", "Rh-null"],
+                    answer: "Bombay Group (Oh)",
+                    rationale: "The Bombay (Oh) phenotype lacks the H antigen, a precursor to A and B. They have Anti-A, Anti-B, and Anti-H, so they can only receive blood from other Bombay donors.",
+                    topic: "transfusion",
+                    difficulty: "hard"
+                },
+                {
+                    question: "Which blood component is transfused to treat clotting factor deficiencies?",
+                    options: ["Red Cell Concentrate (RBCs)", "Fresh-Frozen Plasma (FFP)", "Platelet Concentrate", "Whole Blood"],
+                    answer: "Fresh-Frozen Plasma (FFP)",
+                    rationale: "FFP contains all the plasma clotting factors and is used to treat deficiencies, such as in liver disease or warfarin overdose.",
+                    topic: "transfusion",
+                    difficulty: "medium"
+                },
+                {
+                    question: "Which blood component is given to patients with thrombocytopenia to prevent bleeding?",
+                    options: ["Red Cell Concentrate (RBCs)", "Fresh-Frozen Plasma (FFP)", "Platelet Concentrate", "Cryoprecipitate"],
+                    answer: "Platelet Concentrate",
+                    rationale: "Platelet concentrates are given to increase the platelet count in patients with thrombocytopenia (low platelets) to prevent spontaneous bleeding.",
+                    topic: "transfusion",
+                    difficulty: "easy"
+                }
+            ];
+
+            // --- App State ---
+            let currentScreen = 'home';
+            let quizState = {
+                questions: [],
+                currentQuestionIndex: 0,
+                score: 0,
+                xp: 0,
+                timer: null,
+                timeLeft: 0,
+                settings: {},
+                userAnswers: [] // { question, answer, correct, rationale }
+            };
+
+            // --- DOM Selectors ---
+            const screens = document.querySelectorAll('.app-screen');
+            const navLinks = document.querySelectorAll('[data-nav]');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            // Settings
+            const themeSelect = document.getElementById('theme-select');
+            const bgAnimToggle = document.getElementById('bg-anim-enabled');
+            
+            // Accordion
+            const accordions = document.querySelectorAll('.accordion-title');
+            
+            // Quiz Setup
+            const numQuestionsSlider = document.getElementById('num-questions');
+            const numQuestionsValue = document.getElementById('num-questions-value');
+            const difficultySelect = document.getElementById('difficulty');
+            const timerToggle = document.getElementById('timer-enabled');
+            const soundToggle = document.getElementById('sound-enabled');
+            const startQuizBtn = document.getElementById('start-quiz-btn');
+            
+            // Quiz Active
+            const quizActiveScreen = document.getElementById('quiz-active-screen');
+            const currentQNum = document.getElementById('current-question-num');
+            const totalQNum = document.getElementById('total-question-num');
+            const quizTimerDisplay = document.getElementById('quiz-timer');
+            const progressBar = document.querySelector('#quiz-progress-bar div');
+            const quizScore = document.getElementById('quiz-score');
+            const quizXp = document.getElementById('quiz-xp');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const skipBtn = document.getElementById('skip-question-btn');
+            const endBtn = document.getElementById('end-quiz-btn');
+            const submitBtn = document.getElementById('submit-answer-btn');
+
+            // Rationale Modal
+            const rationaleModal = document.getElementById('rationale-modal');
+            const rationaleTitle = document.getElementById('rationale-title');
+            const rationaleIcon = document.getElementById('rationale-icon');
+            const rationaleText = document.getElementById('rationale-text');
+            const nextQuestionBtn = document.getElementById('next-question-btn');
+            
+            // Results Modal
+            const resultsModal = document.getElementById('results-modal');
+            const resultsScorePercent = document.getElementById('results-score-percent');
+            const resultsScoreCorrect = document.getElementById('results-score-correct');
+            const resultsScoreTotal = document.getElementById('results-score-total');
+            const resultsXp = document.getElementById('results-xp');
+            const reviewQuizBtn = document.getElementById('review-quiz-btn');
+            const resultsHomeBtn = document.getElementById('results-home-btn');
+            const confettiContainer = document.getElementById('confetti-container');
+            
+            // Review Screen
+            const reviewContainer = document.getElementById('review-container');
+
+            // --- Navigation ---
+            function showScreen(screenId) {
+                // First, try to init audio on any user interaction
+                if (Tone.context.state !== 'running') {
+                    initAudio();
+                }
+                playSound('click');
+                
+                screens.forEach(screen => {
+                    screen.classList.toggle('active', screen.id === `${screenId}-screen`);
+                });
+                
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.nav === screenId);
+                });
+                
+                // Close mobile menu on nav
+                mobileMenu.classList.add('hidden');
+                currentScreen = screenId;
+                window.scrollTo(0, 0);
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const screenId = e.currentTarget.dataset.nav;
+                    if (screenId) {
+                        showScreen(screenId);
+                    }
+                });
+            });
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // --- Accordion Logic ---
+            accordions.forEach(accordion => {
+                const content = accordion.nextElementSibling;
+                accordion.addEventListener('click', () => {
+                    // Close all others
+                    accordions.forEach(otherAccordion => {
+                        const otherContent = otherAccordion.nextElementSibling;
+                        if (otherAccordion !== accordion && otherContent.classList.contains('open')) {
+                            otherContent.classList.remove('open');
+                        }
+                    });
+                    
+                    // Toggle current
+                    content.classList.toggle('open');
+                });
+            });
+
+            // --- Settings Logic ---
+            themeSelect.addEventListener('change', (e) => {
+                document.body.className = e.target.value;
+                if(bgAnimToggle.checked) {
+                    document.body.classList.add('bg-anim-active');
+                }
+                localStorage.setItem('studyHubTheme', e.target.value);
+            });
+
+            bgAnimToggle.addEventListener('change', (e) => {
+                document.body.classList.toggle('bg-anim-active', e.target.checked);
+                localStorage.setItem('studyHubBgAnim', e.target.checked);
+            });
+
+            function loadSettings() {
+                const theme = localStorage.getItem('studyHubTheme') || 'theme-default';
+                const bgAnim = localStorage.getItem('studyHubBgAnim') === 'true';
+                
+                themeSelect.value = theme;
+                bgAnimToggle.checked = bgAnim;
+                
+                document.body.className = theme;
+                if (bgAnim) {
+                    document.body.classList.add('bg-anim-active');
+                }
+            }
+            
+            // --- Quiz Setup Logic ---
+            numQuestionsSlider.addEventListener('input', (e) => {
+                numQuestionsValue.textContent = e.target.value;
+            });
+            
+            soundToggle.addEventListener('change', (e) => {
+                soundEnabled = e.target.checked;
+                Tone.Destination.mute = !soundEnabled;
+            });
+
+            startQuizBtn.addEventListener('click', startQuiz);
+
+            // --- Quiz Logic ---
+            function startQuiz() {
+                quizState.settings = {
+                    numQuestions: parseInt(numQuestionsSlider.value),
+                    difficulty: difficultySelect.value,
+                    timerEnabled: timerToggle.checked
+                };
+                
+                // 1. Filter questions
+                let filteredQuestions = questionBank;
+                if (quizState.settings.difficulty !== 'all') {
+                    filteredQuestions = questionBank.filter(q => q.difficulty === quizState.settings.difficulty);
+                }
+                
+                // 2. Shuffle and slice
+                quizState.questions = shuffleArray(filteredQuestions).slice(0, quizState.settings.numQuestions);
+                
+                // Handle case where not enough questions of a certain difficulty exist
+                if (quizState.questions.length < quizState.settings.numQuestions) {
+                    // Top up with 'all' questions if needed, ensuring no duplicates
+                    const moreQuestions = shuffleArray(questionBank.filter(q => !quizState.questions.includes(q)))
+                        .slice(0, quizState.settings.numQuestions - quizState.questions.length);
+                    quizState.questions.push(...moreQuestions);
+                }
+                // Ensure we have *some* questions
+                if (quizState.questions.length === 0) {
+                    quizState.questions = shuffleArray(questionBank).slice(0, 10); // Fallback
+                }
+                
+                
+                // 3. Reset state
+                quizState.currentQuestionIndex = 0;
+                quizState.score = 0;
+                quizState.xp = 0;
+                quizState.userAnswers = [];
+                quizTimerDisplay.classList.remove('timer-flash');
+
+                // 4. Update UI
+                totalQNum.textContent = quizState.questions.length;
+                quizScore.textContent = '0';
+                quizXp.textContent = '0 ✨';
+                
+                // 5. Start timer
+                if (quizState.settings.timerEnabled) {
+                    quizState.timeLeft = quizState.questions.length * 60; // 1 min per question
+                    updateTimerDisplay();
+                    quizState.timer = setInterval(tickTimer, 1000);
+                } else {
+                    quizTimerDisplay.textContent = "No Timer";
+                }
+                
+                // 6. Show first question
+                displayQuestion();
+                showScreen('quiz-active');
+            }
+            
+            function displayQuestion() {
+                const q = quizState.questions[quizState.currentQuestionIndex];
+                
+                // Update header
+                currentQNum.textContent = quizState.currentQuestionIndex + 1;
+                progressBar.style.width = `${((quizState.currentQuestionIndex + 1) / quizState.questions.length) * 100}%`;
+                
+                // Update question
+                questionText.textContent = q.question;
+                
+                // Clear and create options
+                optionsContainer.innerHTML = '';
+                const shuffledOptions = shuffleArray([...q.options]);
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'btn option-btn';
+                    button.textContent = option;
+                    button.onclick = () => selectAnswer(button);
+                    optionsContainer.appendChild(button);
+                });
+                
+                // Reset buttons
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submit';
+                submitBtn.onclick = submitAnswer;
+                skipBtn.disabled = false;
+            }
+            
+            function selectAnswer(selectedButton) {
+                // Clear previous selection
+                optionsContainer.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                // Select new one
+                selectedButton.classList.add('selected');
+                submitBtn.disabled = false;
+                playSound('click');
+            }
+            
+            function submitAnswer() {
+                const selectedBtn = optionsContainer.querySelector('.selected');
+                if (!selectedBtn) return;
+                
+                // Disable buttons
+                optionsContainer.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+                submitBtn.disabled = true;
+                skipBtn.disabled = true;
+                
+                const q = quizState.questions[quizState.currentQuestionIndex];
+                const userAnswer = selectedBtn.textContent;
+                const isCorrect = userAnswer === q.answer;
+                
+                // Update state
+                quizState.userAnswers.push({
+                    question: q.question,
+                    options: q.options,
+                    userAnswer: userAnswer,
+                    correctAnswer: q.answer,
+                    isCorrect: isCorrect,
+                    rationale: q.rationale
+                });
+                
+                // Style buttons
+                Array.from(optionsContainer.children).forEach(btn => {
+                    if (btn.textContent === q.answer) {
+                        btn.classList.add('correct');
+                    } else if (btn.textContent === userAnswer && !isCorrect) {
+                        btn.classList.add('incorrect');
+                    }
+                });
+                
+                // Update score and show rationale
+                if (isCorrect) {
+                    quizState.score++;
+                    quizState.xp += 10;
+                    quizScore.textContent = quizState.score;
+                    quizXp.textContent = `${quizState.xp} ✨`;
+                    
+                    rationaleTitle.textContent = "Correct!";
+                    rationaleIcon.innerHTML = `<span data-lucide="check-circle" class="text-green-500" data-size="80"></span>`;
+                    playSound('correct');
+                } else {
+                    rationaleTitle.textContent = "Incorrect";
+                    rationaleIcon.innerHTML = `<span data-lucide="x-circle" class="text-red-500" data-size="80"></span>`;
+                    playSound('incorrect');
+                }
+                
+                // Re-render icon
+                if (window.LucideReact) {
+                    const iconNode = rationaleIcon.querySelector('[data-lucide]');
+                    const iconName = iconNode.getAttribute('data-lucide');
+                    const icon = window.LucideReact.icons[iconName];
+                    const svgString = window.ReactDOMServer.renderToString(
+                        window.React.createElement(icon, { 
+                            size: iconNode.getAttribute('data-size') || 80,
+                            color: iconNode.getAttribute('data-color') || 'currentColor',
+                            strokeWidth: iconNode.getAttribute('data-stroke-width') || 2
+                        })
+                    );
+                    iconNode.innerHTML = svgString;
+                }
+
+                rationaleText.textContent = q.rationale;
+                rationaleModal.classList.add('flex');
+            }
+            
+            function handleSkip() {
+                const q = quizState.questions[quizState.currentQuestionIndex];
+                
+                quizState.userAnswers.push({
+                    question: q.question,
+                    options: q.options,
+                    userAnswer: "Skipped",
+                    correctAnswer: q.answer,
+                    isCorrect: false,
+                    rationale: q.rationale
+                });
+                
+                nextQuestion();
+            }
+            
+            skipBtn.addEventListener('click', handleSkip);
+            nextQuestionBtn.addEventListener('click', () => {
+                rationaleModal.classList.remove('flex');
+                nextQuestion();
+            });
+            
+            function nextQuestion() {
+                if (quizState.currentQuestionIndex < quizState.questions.length - 1) {
+                    quizState.currentQuestionIndex++;
+                    displayQuestion();
+                } else {
+                    endQuiz();
+                }
+            }
+            
+            function tickTimer() {
+                quizState.timeLeft--;
+                updateTimerDisplay();
+                
+                if (quizState.timeLeft <= 0) {
+                    endQuiz();
+                    // TODO: Add a "Time's Up!" message
+                } else if (quizState.timeLeft <= 10) {
+                    quizTimerDisplay.classList.add('timer-flash');
+                    playSound('click'); // Click sound for pressure
+                }
+            }
+            
+            function updateTimerDisplay() {
+                const minutes = Math.floor(quizState.timeLeft / 60);
+                const seconds = quizState.timeLeft % 60;
+                quizTimerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+            
+            function endQuiz() {
+                clearInterval(quizState.timer);
+                quizTimerDisplay.classList.remove('timer-flash');
+                rationaleModal.classList.remove('flex');
+                
+                const percent = Math.round((quizState.score / quizState.questions.length) * 100);
+                
+                resultsScorePercent.textContent = `${percent}%`;
+                resultsScoreCorrect.textContent = quizState.score;
+                resultsScoreTotal.textContent = quizState.questions.length;
+                resultsXp.textContent = `${quizState.xp} XP`;
+                
+                resultsModal.classList.add('flex');
+                showScreen('quiz-active'); // Stay on this "screen" to show modal
+                
+                // Celebrate
+                if (percent >= 80) {
+                    playSound('celebrate');
+                    triggerConfetti();
+                }
+            }
+            
+            endBtn.addEventListener('click', () => {
+                // Simple confirmation
+                if (confirm("Are you sure you want to end the quiz? Your progress will be lost.")) {
+                    clearInterval(quizState.timer);
+                    showScreen('home');
+                }
+            });
+
+            // --- Results & Review Logic ---
+            reviewQuizBtn.addEventListener('click', () => {
+                resultsModal.classList.remove('flex');
+                displayReview();
+                showScreen('quiz-review');
+            });
+            
+            resultsHomeBtn.addEventListener('click', () => {
+                 resultsModal.classList.remove('flex');
+            });
+
+            function displayReview() {
+                reviewContainer.innerHTML = '';
+                quizState.userAnswers.forEach((answer, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'card p-6';
+                    
+                    const question = `<h3 class="text-xl font-semibold mb-4">${index + 1}. ${answer.question}</h3>`;
+                    
+                    let options = '<div class="space-y-2 mb-4">';
+                    answer.options.forEach(option => {
+                        let classes = 'option-btn';
+                        if (option === answer.correctAnswer) {
+                            classes += ' correct';
+                        } else if (option === answer.userAnswer && !answer.isCorrect) {
+                            classes += ' incorrect';
+                        }
+                        
+                        let icon = '';
+                        if (option === answer.correctAnswer) {
+                            icon = `<span data-lucide="check" data-size="20" class="mr-2"></span>`;
+                        } else if (option === answer.userAnswer && !answer.isCorrect) {
+                            icon = `<span data-lucide="x" data-size="20" class="mr-2"></span>`;
+                        } else if (answer.userAnswer === "Skipped" && option === answer.correctAnswer) {
+                            // Highlight correct answer if skipped
+                        } else {
+                            icon = `<span class="w-[20px] mr-2"></span>`; // placeholder
+                        }
+                        
+                        options += `<button class="btn ${classes} w-full" disabled>${icon} ${option}</button>`;
+                    });
+                    options += '</div>';
+                    
+                    let rationale;
+                    if (answer.isCorrect) {
+                        rationale = `<div class="p-4 rounded-md bg-green-50" style="background-color: var(--bg-color)">Your answer: <strong class="text-green-700">${answer.userAnswer}</strong></div>`;
+                    } else if (answer.userAnswer === "Skipped") {
+                         rationale = `<div class="p-4 rounded-md bg-yellow-50" style="background-color: var(--bg-color)">You skipped this question. The correct answer was: <strong class="text-yellow-700">${answer.correctAnswer}</strong></div>`;
+                    } else {
+                         rationale = `<div class="p-4 rounded-md bg-red-50" style="background-color: var(--bg-color)">Your answer: <strong class="text-red-700">${answer.userAnswer}</strong><br>Correct answer: <strong class="text-green-700">${answer.correctAnswer}</strong></div>`;
+                    }
+                    
+                    const rationaleText = `<p class="text-muted-color mt-4"><strong>Rationale:</strong> ${answer.rationale}</p>`;
+                    
+                    item.innerHTML = question + options + rationale + rationaleText;
+                    reviewContainer.appendChild(item);
+                });
+                
+                // Re-render icons
+                if (window.LucideReact) {
+                    const iconNodes = reviewContainer.querySelectorAll('[data-lucide]');
+                    iconNodes.forEach(iconNode => {
+                        const iconName = iconNode.getAttribute('data-lucide');
+                        const icon = window.LucideReact.icons[iconName];
+                        if (icon) {
+                            const svgString = window.ReactDOMServer.renderToString(
+                                window.React.createElement(icon, { 
+                                    size: iconNode.getAttribute('data-size') || 20,
+                                    color: iconNode.getAttribute('data-color') || 'currentColor',
+                                    strokeWidth: iconNode.getAttribute('data-stroke-width') || 2,
+                                    className: iconNode.getAttribute('class')
+                                })
+                            );
+                            iconNode.outerHTML = svgString;
+                        }
+                    });
+                }
+            }
+
+            // --- Utility Functions ---
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+            
+            function triggerConfetti() {
+                confettiContainer.innerHTML = '';
+                const colors = ['#3b82f6', '#10b981', '#ef4444', '#f59e0b', '#8b5cf6'];
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    confettiContainer.appendChild(confetti);
+                }
+            }
+
+            // --- Initialization ---
+            loadSettings();
+
+        });
+    </script>
+</body>
+</html>
